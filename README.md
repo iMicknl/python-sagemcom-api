@@ -50,7 +50,7 @@ The Sagemcom F@st series is used by multiple cable companies, where some cable c
 
 <sup>3</sup> Recent KPN Box 12 firmware replaced the Sagemcom API used by this library with a SoftAtHome API (`/ws`), which is not supported. Only older firmware works with this library, see [#391](https://github.com/iMicknl/python-sagemcom-api/issues/391).
 
-<sup>4</sup> Pass `EncryptionMethod.SHA512` explicitly instead of using `get_encryption_method()`. Detection tries MD5 first, and this firmware refuses logins for about a minute after the two failed attempts.
+<sup>4</sup> This firmware refuses logins for about a minute after two failed attempts. `get_encryption_method()` fails once (MD5) before it finds SHA512; pass `EncryptionMethod.SHA512` explicitly to avoid that failed login.
 
 > Contributions welcome. If you router model is supported by this package, but not in the list above, please create [an issue](https://github.com/iMicknl/python-sagemcom-api/issues/new) or pull request.
 
@@ -150,6 +150,8 @@ REST firmware sets its session cookie on the router's IP address. Sessions creat
 If you are not sure which encryption method to use, you can leave it empty or pass `None` and use `get_encryption_method` to determine the encryption method.
 
 `get_encryption_method` will return an `EncryptionMethod` when a match is found, `EncryptionMethod.NONE` when the router uses the REST API, and `None` if no method matches. Best would be to use this function only during your initial investigation.
+
+The methods are tried in the order MD5, SHA512, MD5_NONCE. Every method that does not match is a failed login on the router, and some firmware locks logins after a few of them.
 
 This function will throw a `LoginTimeoutException` when no match is found, since this is still a HTTP Time Out. This could caused by the wrong encryption method, but also by trying to connect to an inaccessible host.
 
